@@ -8,7 +8,7 @@ The grammar is given in EBNF. `{ x }` is zero or more, `[ x ]` is optional, and 
 script          = { statement } ;
 block           = { statement } ;
 
-statement       = func_decl | union_decl | var_decl
+statement       = func_decl | union_decl | var_decl | const_decl
                 | if_stmt | while_stmt | for_stmt | foreach_stmt
                 | switch_stmt | match_stmt
                 | return_stmt | exit_stmt | fail_stmt
@@ -16,6 +16,7 @@ statement       = func_decl | union_decl | var_decl
                 | assignment | expression ;
 
 var_decl        = "var" identifier [ ":" type ] [ "=" expression ] ;
+const_decl      = "const" identifier [ ":" type ] "=" expression ;
 assignment      = expression [ ":" type ] assign_op expression ;
 assign_op       = "=" | "+=" | "-=" | "*=" | "/=" | "%=" | "&=" ;
 
@@ -41,7 +42,8 @@ break_stmt      = "break" ;
 continue_stmt   = "continue" ;
 delete_stmt     = "delete" expression ;
 
-func_decl       = "func" identifier "(" [ parameter { "," parameter } ] ")" block "end" ;
+func_decl       = "func" func_name "(" [ parameter { "," parameter } ] ")" block "end" ;
+func_name       = qualified_name | identifier ;
 parameter       = identifier [ ":" type ] [ "=" expression ] ;
 
 union_decl      = "union" identifier variant { variant } "end" ;
@@ -79,7 +81,7 @@ named_arg       = any_identifier ":" expression ;
 
 primary         = lambda | "null" | "true" | "false" | number | string
                 | array_literal | object_literal | match_expr
-                | "(" expression ")" | identifier ;
+                | "(" expression ")" | qualified_name call_args | identifier ;
 
 lambda          = lambda_params "=>" expression ;
 lambda_params   = identifier | "(" [ identifier { "," identifier } ] ")" ;
@@ -92,7 +94,7 @@ match_expr      = "match" expression "do" match_expr_case { match_expr_case } "e
 match_expr_case = "case" any_identifier [ bindings ] "then" expression ;
 ```
 
-`call_args` is accepted only when the expression before it is a single identifier, and `call_args`, `"[" expression "]"`, and the postfix `"++"` and `"--"` are accepted only on the same line as the expression before them.
+`call_args` in `postfix` is accepted only when the expression before it is a single identifier; a `qualified_name` is always followed immediately by `call_args`. `call_args`, `"[" expression "]"`, and the postfix `"++"` and `"--"` are accepted only on the same line as the expression before them.
 
 ## Lexical elements
 
@@ -101,6 +103,8 @@ identifier      = identifier_start { identifier_char } ;    (not a keyword)
 any_identifier  = identifier_start { identifier_char } ;    (a keyword is accepted)
 identifier_start = "_" | letter ;
 identifier_char = "_" | letter | decimal_digit ;
+qualified_name  = namespace "::" identifier ;               (no white space around "::")
+namespace       = ascii_alnum { ascii_alnum } ;             (A-Z, a-z, 0-9)
 
 number          = decimal | hex | binary ;
 decimal         = ( "0" | nonzero_digit { digit } ) [ "." digit { digit } ]

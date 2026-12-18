@@ -31,7 +31,7 @@ Any statement other than a `func` or `union` declaration at the top level of a l
 | The script | Its own functions and variants, and those of every attached library |
 | A library body | Its own functions and variants, those of every other attached library, and the script's variant constructors |
 
-A library body cannot call a function declared in the script. A function name must be unique across the script and every attached library; a script function with a library function's name is refused with JM4103 `FunctionShadowsLibrary`, and variant names are shared in the same way.
+A library body cannot call a function declared in the script. A function name must be unique across the script and every attached library; a script function with a library function's name is refused with JM4103 `FunctionShadowsLibrary`, and variant names are shared in the same way. Library functions may be declared with a namespace (`func ns::Name(...)`), following the same qualification and ambiguity rules as script functions; a library body resolves unqualified calls against the functions visible to it, without seeing script functions.
 
 ## Effect ceiling
 

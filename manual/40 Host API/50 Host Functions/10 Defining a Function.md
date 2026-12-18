@@ -43,7 +43,7 @@ A class that cannot derive from `JyroFunctionBase` implements `IJyroFunction` di
 
 ## Name
 
-The name is the identifier a script calls. It is case-sensitive and must not be the name of a standard library function; see [Registration](/docs/host-api/host-functions/registration).
+The name is the identifier a script calls. It is case-sensitive and must not be the name of a standard library function. A host function may also be given a namespace-qualified name of the form `namespace::Name` (for example, `"contoso::Tag"`), where `namespace` consists of ASCII letters or digits; a qualified name does not conflict with a standard library function that shares the short name. See [Registration](/docs/host-api/host-functions/registration).
 
 ## Signature
 

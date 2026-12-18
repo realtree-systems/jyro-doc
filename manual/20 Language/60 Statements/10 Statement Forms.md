@@ -5,6 +5,7 @@ A script is a sequence of statements. Statements are written one after another w
 | Statement | Form |
 | --- | --- |
 | Declaration | `var name [: type] [= expression]` |
+| Constant declaration | `const name [: type] = expression` |
 | Assignment | `target [: type] = expression`, or `target op= expression` |
 | If | `if condition then … [elseif condition then …] [else …] end` |
 | Switch | `switch expression do case … [default then …] end` |
@@ -17,7 +18,7 @@ A script is a sequence of statements. Statements are written one after another w
 | Exit | `exit [expression]` |
 | Fail | `fail [expression]` |
 | Delete | `delete target` |
-| Function declaration | `func Name(parameters) … end` |
+| Function declaration | `func [namespace::]Name(parameters) … end` |
 | Union declaration | `union Name variants end` |
 | Expression | Any expression; its value is discarded |
 

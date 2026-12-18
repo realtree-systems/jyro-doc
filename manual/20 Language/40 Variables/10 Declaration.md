@@ -59,9 +59,57 @@ var n: number
 [JM3302] Ln 1, Col 1: Typed variable 'n' must have an initializer
 ```
 
+## Constants
+
+A constant is declared with `const`, an identifier, an optional type, and a required initializer.
+
+```jyro
+# fragment
+const name = expression
+const name: type = expression
+```
+
+A constant cannot be reassigned. Any assignment, compound assignment, or increment or decrement targeting the constant itself is refused when the script is compiled with JM3205 `ConstantIsReadOnly`.
+
+```jyro
+const pi: number = 3.1415926
+const tau = pi * 2
+Output.tau = tau
+```
+
+```json
+{ "tau": 6.2831852 }
+```
+
+```jyro
+const limit = 10
+limit = 20
+```
+
+```text
+[JM3205] Ln 2, Col 1: Cannot reassign constant 'limit'
+```
+
+`const` fixes the binding, not the contents of an object or array it holds. Properties of a constant object and elements of a constant array may still be written or deleted.
+
+```jyro
+const cfg = { count: 1 }
+cfg.count++
+const items = [10, 20]
+items[0] = 99
+Output.count = cfg.count
+Output.first = items[0]
+```
+
+```json
+{ "count": 2, "first": 99 }
+```
+
+A constant follows the same scoping, type coercion, and naming rules as a `var` declaration.
+
 ## Names
 
-A variable cannot be named `Input` or `Output`, and cannot have the name of a reserved keyword. A variable cannot be declared twice in the same scope; see [Scope](/docs/language/variables/scope).
+A variable or constant cannot be named `Input` or `Output`, and cannot have the name of a reserved keyword. A name cannot be declared twice in the same scope; see [Scope](/docs/language/variables/scope).
 
 ```jyro
 var Input = 1

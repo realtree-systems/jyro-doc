@@ -32,6 +32,7 @@ Every diagnostic code, with its name and the template of its message. A placehol
 | JM3202 | `TypeHintOnCompoundAssignment` | Type hint is not allowed on a compound assignment |
 | JM3203 | `DuplicateTypeHint` | Type hint on '{0}' must appear on its first assignment |
 | JM3204 | `InvalidIncrementTarget` | Invalid increment or decrement target |
+| JM3205 | `ConstantIsReadOnly` | Cannot reassign constant '{0}' |
 | JM3301 | `StringOperandInAddition` | The '+' operator does not accept a string operand |
 | JM3302 | `TypedVariableNeedsInitializer` | Typed variable '{0}' must have an initializer |
 | JM3400 | `LoopStatementOutsideOfLoop` | '{0}' statement outside of loop |
@@ -70,6 +71,7 @@ Every diagnostic code, with its name and the template of its message. A placehol
 | JM4104 | `FunctionEffectExceedsMax` | Call to '{0}' with effect {1} exceeds the maximum effect {2} |
 | JM4105 | `HostFunctionOverridesStdlib` | Custom function '{0}' has the same name as a standard-library function |
 | JM4106 | `MaxEffectNotApplicable` | The maximum effect {1} cannot be applied to '{0}': its effect cannot be read |
+| JM4107 | `AmbiguousFunction` | Function '{0}' is ambiguous; qualify it as one of: {1} |
 | JM4200 | `TooFewArguments` | Function '{0}' requires at least {1} arguments, but {2} were provided |
 | JM4201 | `TooManyArguments` | Function '{0}' accepts at most {1} arguments, but {2} were provided |
 | JM4202 | `DuplicateNamedArgument` | Duplicate named argument '{0}' in call to '{1}' |
@@ -149,7 +151,7 @@ Every diagnostic code, with its name and the template of its message. A placehol
 
 | Code | Name | Message |
 | --- | --- | --- |
-| JM6000 | `UnknownCompilerError` | Internal compiler error. Please report this at https://github.com/RealTree-Systems/jyro/issues |
+| JM6000 | `UnknownCompilerError` | Internal compiler error. Please report this at https://github.com/RealTree-Systems/jyro-lang/issues |
 | JM6001 | `NoSourceProvided` | No source code provided |
 | JM6002 | `InternalStageFailure` | A stage of the pipeline produced no result |
 | JM6003 | `CompilationTimeLimitExceeded` | Compilation exceeded maximum time limit of {0}ms |

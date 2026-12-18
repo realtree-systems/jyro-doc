@@ -1,17 +1,17 @@
 # Keywords
 
-The following 38 words are reserved and cannot be used as identifiers.
+The following 39 words are reserved and cannot be used as identifiers.
 
 | | | | | |
 | --- | --- | --- | --- | --- |
 | `and` | `array` | `boolean` | `break` | `by` |
-| `case` | `continue` | `default` | `delete` | `do` |
-| `downto` | `else` | `elseif` | `end` | `exit` |
-| `fail` | `false` | `for` | `foreach` | `func` |
-| `if` | `in` | `is` | `match` | `not` |
-| `null` | `number` | `object` | `or` | `return` |
-| `string` | `switch` | `then` | `to` | `true` |
-| `union` | `var` | `while` | | |
+| `case` | `const` | `continue` | `default` | `delete` |
+| `do` | `downto` | `else` | `elseif` | `end` |
+| `exit` | `fail` | `false` | `for` | `foreach` |
+| `func` | `if` | `in` | `is` | `match` |
+| `not` | `null` | `number` | `object` | `or` |
+| `return` | `string` | `switch` | `then` | `to` |
+| `true` | `union` | `var` | `while` | |
 
 Keywords are case-sensitive. `If`, `TRUE`, and `Null` are ordinary identifiers.
 

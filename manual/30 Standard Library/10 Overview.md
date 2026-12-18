@@ -7,7 +7,7 @@ The standard library is a set of functions available to every script when the ho
 | --- | --- |
 | [String](/docs/standard-library/string/overview) | Case, trimming, searching, splitting, joining, padding, regular expressions, and random text |
 | [Array](/docs/standard-library/array/overview) | Length, adding and removing elements, slicing, sorting, grouping, and ranges |
-| [Math](/docs/standard-library/math/overview) | Rounding, aggregates, powers, roots, logarithms, and random integers |
+| [Math](/docs/standard-library/math/overview) | Rounding, aggregates, running sums, ranking, powers, roots, logarithms, and random integers |
 | [Date and Time](/docs/standard-library/date-and-time/overview) | The current time, parsing, formatting, arithmetic, and parts of a date |
 | [Utility](/docs/standard-library/utility/overview) | Types, conversions, object keys and values, merging, cloning, JSON, Base64, and identifiers |
 | [Schema](/docs/standard-library/schema/overview) | Required-field checks and JSON Schema validation |
@@ -88,4 +88,4 @@ Every function declares an effect. `Now`, `Today`, `NewGuid`, `RandomInt`, `Rand
 
 ## Names
 
-The names of the standard library functions are reserved. A script cannot declare a function or a variant with one of these names, whether or not the host has enabled the library.
+The names of the standard library functions are reserved. A script cannot declare an unqualified function or a variant with one of these names, whether or not the host has enabled the library. A namespaced function such as `contoso::Insert` does not conflict with the standard library's `Insert`.

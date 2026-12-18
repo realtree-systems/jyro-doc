@@ -28,10 +28,10 @@ The elements of the language are:
 | Element | Description |
 | --- | --- |
 | Values | null, boolean, number, string, array, object, and function. Numbers are exact decimals where the value fits. |
-| Variables | Declared with `var`, block scoped, optionally constrained to a type. |
+| Variables | Declared with `var` or `const`, block scoped, optionally constrained to a type. |
 | Expressions | Arithmetic, string concatenation with `&`, comparison, logical operators, null coalescing, a conditional operator, type checks, property and index access, calls, and lambdas. |
 | Statements | `if`, `switch`, `while`, `for`, `foreach`, `break`, `continue`, `return`, `exit`, `fail`, `delete`, and assignment. Blocks close with `end`. |
-| Functions | Declared with `func` at the top level. A body sees its parameters, its locals, and `Input`. |
+| Functions | Declared with `func` at the top level, optionally under a namespace. A body sees its parameters, its locals, and `Input`. |
 | Unions | Declared with `union`. A variant is constructed by calling its name and taken apart with `match`. |
 | Standard library | Functions for strings, arrays, math, dates, objects, validation, queries, and lambdas, available when the host enables them. |
 

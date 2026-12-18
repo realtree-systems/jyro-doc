@@ -4,7 +4,7 @@ A host function may refuse a call when the script is compiled, before any script
 
 | `JyroCallSite` member | Content |
 | --- | --- |
-| `Name` | The function's name |
+| `Name` | The function's canonical name (including `namespace::` for namespaced functions, even when called unqualified) |
 | `ArgumentCount` | The number of arguments at the call |
 | `ArgumentNames` | The names of a call with named arguments, in call order; empty for positional arguments |
 | `TryGetLiteral(int index, out JyroValue value)` | The argument's value when it is written as a literal; `false` for any other expression |

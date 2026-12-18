@@ -77,7 +77,7 @@ An artifact is written little-endian in this order.
 | Function names | Each a 16-bit length followed by UTF-8 bytes |
 | The program | The validated syntax tree |
 
-The function table lists the host and standard library functions the program calls. The script's own functions and variant constructors are part of the program and are not listed.
+The function table lists the host and standard library functions the program calls. Unqualified calls that resolved to a namespaced function at compile time are canonicalized to their `namespace::Name` form in both the function table and the stored syntax tree, so loading remains unambiguous even if the loading host registers another namespace with the same short name. The script's own functions and variant constructors are part of the program and are not listed.
 
 | Limit | Value |
 | --- | --- |
