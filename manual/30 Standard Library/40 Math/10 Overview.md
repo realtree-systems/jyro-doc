@@ -17,4 +17,6 @@
 | [Clamp](/docs/standard-library/math/clamp) | Limits a number to a range. |
 | [Median](/docs/standard-library/math/median) | Gives the middle value of the numbers in an array. |
 | [Mode](/docs/standard-library/math/mode) | Finds the number that occurs most often in an array. |
+| [Rank](/docs/standard-library/math/rank) | Gives the place of each number in an array, counted from the largest or from the smallest. |
+| [RunningSum](/docs/standard-library/math/runningsum) | Gives the total of the numbers in an array up to each of its elements. |
 | [RandomInt](/docs/standard-library/math/randomint) | Returns a random integer from a range. |

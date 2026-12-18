@@ -12,7 +12,7 @@ Jyro is a scripting language that a .NET host application compiles and runs insi
 - The script writes its result to `Output`, which starts as an empty object `{}`. The value of `Output` when the script ends is the result the host receives.
 - A script has no access to files, the network, the clock, the environment, or anything outside `Input`, except through functions the host chooses to provide.
 - Values are the JSON types (null, boolean, number, string, array, object) plus lambda function values. Numbers are exact decimals: `0.1 + 0.2 == 0.3`.
-- The standard library of 97 functions is available in practice in every host; assume it is present unless told otherwise. A host may add its own functions and will name them.
+- The standard library of 99 functions is available in practice in every host; assume it is present unless told otherwise. A host may add its own functions and will name them.
 - Every run is bounded: by default 5 seconds, 10,000 statements, 1,000 loop iterations in total across all loops, and a call depth of 64. A standard library call counts as one statement however large its input, so **prefer standard library functions to explicit loops over data**.
 - A runtime error stops the script at that statement. There is no exception handling. The host receives the diagnostic and the `Output` written so far.
 
@@ -44,7 +44,7 @@ Each row is a habit from JavaScript, Python, C#, or similar languages that produ
 | `else if` | `elseif`, one word |
 | `&&`, `\|\|`, `!` | `and`, `or`, `not` |
 | `===`, `!==` | `==`, `!=` only. They compare by value, deeply, and never equate different types |
-| `let`, `const`, `function`, `def` | `var` declares a variable. `func` declares a function |
+| `let`, `function`, `def` | `var` declares a variable, `const` declares a constant, and `func` declares a function |
 | `x = y = 0`, assignment as an expression | Assignment is a statement only |
 | `for (i = 0; i < n; i++)` | `for i in 0 to n do ... end`. The end value is exclusive |
 | `for (x of arr)`, `for x in list` | `foreach x in arr do ... end` |
@@ -141,14 +141,14 @@ Output.summary = Output.customer & " owes " & Output.total
 
 **Comments.** `#` starts a comment that runs to the end of the line. There is no block comment.
 
-**Identifiers.** Start with a letter or `_`, continue with letters, digits, or `_`. Case-sensitive. Standard library functions are PascalCase (`ToUpper`, `SortByField`); the exact spelling must be used.
+**Identifiers.** Start with a letter or `_`, continue with letters, digits, or `_`. Case-sensitive. Standard library functions are PascalCase (`ToUpper`, `SortByField`); the exact spelling must be used. Functions may also have a namespace prefix `namespace::Name` (`namespace` is ASCII letters or digits, no white space around `::`).
 
-**Reserved words** (38), which cannot be used as variable, parameter, or function names:
+**Reserved words** (39), which cannot be used as variable, parameter, or function names:
 
 ```text
-and array boolean break by case continue default delete do downto else elseif end exit
-fail false for foreach func if in is match not null number object or return string switch
-then to true union var while
+and array boolean break by case const continue default delete do downto else elseif end
+exit fail false for foreach func if in is match not null number object or return string
+switch then to true union var while
 ```
 
 `any` and `function` are type names after `:` or `is` and are otherwise ordinary identifiers. A reserved word is allowed as a property name after `.` and as an object key: `Output.default = 1` and `{ for: 1 }` are valid.
@@ -264,12 +264,14 @@ Output.original = Input.items
 
 ```jyro
 # fragment
-var name                      # null
+var name                        # null
 var name = expression
-var name: number = expression # typed: every later assignment is converted to number or fails
+var name: number = expression   # typed: every later assignment is converted to number or fails
+const pi: number = 3.1415926    # constant: initializer required; reassignment is a compile error
 ```
 
-- A variable must be declared before use, and once per scope. Blocks (`if`, loops, `case`, function bodies) are scopes; an inner block may shadow an outer variable.
+- A variable or constant must be declared before use, and once per scope. Blocks (`if`, loops, `case`, function bodies) are scopes; an inner block may shadow an outer binding.
+- `const` requires an initializer and refuses any reassignment, compound assignment, or `++`/`--` on the binding itself (JM3205 `ConstantIsReadOnly`). Properties and elements of a `const` object or array may still be modified.
 - Assignment: `name = value`, `obj.prop = value`, `arr[i] = value`. Compound: `+= -= *= /= %= &=`. Increment: `x++`, `++x`, `x--`, `--x` (also on properties and elements).
 - A typed variable converts on assignment: a string `"42"` into a `number` variable becomes `42`; `"abc"` is a runtime error. Types: `number`, `string`, `boolean`, `array`, `object`, `null`, `function`, `any`.
 - `Input` and `Output` are the only predefined names. Neither can be declared or used as a parameter name.
@@ -406,6 +408,11 @@ func Name(required, typed: number, optional = "literal", typedOptional: number =
     statements
     return value
 end
+
+func namespace::Name(parameters)
+    statements
+    return value
+end
 ```
 
 Rules:
@@ -416,7 +423,8 @@ Rules:
 - Calls use all positional or all named arguments, never mixed: `F(1, 2)` or `F(b: 2, a: 1)`.
 - The body sees only its parameters, its locals, `Input`, and other functions. It cannot read script variables or touch `Output`. It can change the contents of an array or object passed to it, since those are shared by reference.
 - A function name is not a value: it cannot be stored or passed. Wrap it in a lambda.
-- A name cannot repeat a standard library or host function name (`Length`, `Sum`, `Log`, `Select`, ...), whether or not the library is enabled.
+- An unqualified name cannot repeat a standard library or host function name (`Length`, `Sum`, `Log`, `Select`, ...), whether or not the library is enabled.
+- A function may carry a namespace prefix (`ns::Name`, where `ns` is ASCII letters or digits with no spaces around `::`). Host functions may also be registered under a namespace (such as `rtdb::Find`). A qualified name does not conflict with a standard library function or another namespace sharing the short name. An unqualified call `Name(...)` matches an unqualified `Name` first, then a unique namespaced `ns::Name`; if two or more namespaces define `Name` and no unqualified `Name` exists, linking fails with JM4107 `AmbiguousFunction`.
 - Recursion is allowed; call depth is limited (64 by default).
 
 ```jyro
@@ -716,6 +724,12 @@ The complete library, by category. The signature shows each parameter with its t
 - **`Mode(values: array)` -> number**. Finds the number that occurs most often in an array.
   Returns: The number that occurs most often, as it first appears in the array; when several occur equally often, the one that appears first. Null when the array holds no numbers: when it is empty, null, or holds only null elements.
   Example: `Mode([1, 2, 2, 3, 3])` returns `2`; `Mode([])` returns null.
+- **`Rank(values: array, direction: string)` -> array**. Gives the place of each number in an array, counted from the largest or from the smallest.
+  Returns: A new array with one element for each element of values, in the same order. For a number, its place: one more than how many numbers in values are greater than it, for `"desc"`, or less than it, for `"asc"`, compared as the relational operators compare them. Numbers equal in value share a place, and the places after them are skipped. Each place is an exact whole number. For a null element, null. Never null.
+  Example: `Rank([50, 30, 30, 20], "desc")` returns `[1, 2, 2, 4]`; `Rank([50, null, 20], "asc")` returns `[2, null, 1]`.
+- **`RunningSum(values: array)` -> array**. Gives the total of the numbers in an array up to each of its elements.
+  Returns: A new array with one element for each element of values, in the same order: the total `Sum` gives of the elements from the first up to and including that one, so 0 until the first number. Each total is exact when every number up to it is exact and the total can be held exactly; otherwise the numbers up to it are added in order as floating-point values. A total too large to hold is a runtime error. Never null.
+  Example: `RunningSum([1, 2, null, 4])` returns `[1, 3, 3, 7]`; `RunningSum([])` returns `[]`.
 - **`RandomInt(min: number, max: number)` -> number**. Returns a random integer from a range.
   Returns: An integer at least min and below max, every one of them equally likely. The integer is exact. Never null.
   Example: `RandomInt(1, 7)` returns one of 1, 2, 3, 4, 5 or 6.
@@ -867,9 +881,10 @@ The complete library, by category. The signature shows each parameter with its t
 
 
 
+
 ## 13. Errors and limits
 
-Compilation errors (parse, validation, linking) stop the script before it runs: unknown names, wrong argument counts, misplaced declarations, a `+` with a string literal, a non-exhaustive `match`. Runtime errors stop the script at the failing statement; `Output` as written so far is returned with the diagnostic. A diagnostic reads `[JM5200] Ln 2, Col 16: Division by zero`: the code, the one-based line and column, and the message.
+Compilation errors (parse, validation, linking) stop the script before it runs: unknown or ambiguous function names (`JM4100`, `JM4107`), reassigning a `const` (`JM3205`), wrong argument counts, misplaced declarations, a `+` with a string literal, a non-exhaustive `match`. Runtime errors stop the script at the failing statement; `Output` as written so far is returned with the diagnostic. A diagnostic reads `[JM5200] Ln 2, Col 16: Division by zero`: the code, the one-based line and column, and the message.
 
 Common runtime errors and their causes:
 
@@ -1088,6 +1103,23 @@ Output.max = Max(Select(Input.employees, "sales"))
 
 ```json
 { "top2": ["Bob", "Cy"], "best": "Bob", "names": ["Ann", "Bob", "Cy"], "bands": [1, 2], "open": 2, "anyLow": true, "max": 500 }
+```
+
+### Running totals and places
+
+`RunningSum` and `Rank` give one value for each element, in the same order, so their results line up with the array they came from. A null adds nothing to a running total and has no place.
+
+```jyro
+# input: { "months": [ { "month": "Jan", "sales": 120 }, { "month": "Feb", "sales": 80 }, { "month": "Mar", "sales": null }, { "month": "Apr", "sales": 150 } ] }
+var sales = Select(Input.months, "sales")
+var total = Sum(sales)
+Output.toDate = RunningSum(sales)
+Output.place = Rank(sales, "desc")
+Output.shareToDate = Map(RunningSum(sales), t => Round(t / total * 100, 1))
+```
+
+```json
+{ "toDate": [120, 200, 200, 350], "place": [2, 3, null, 1], "shareToDate": [34.3, 57.1, 57.1, 100] }
 ```
 
 ### Nested output

@@ -13,7 +13,7 @@ Assignment is not an expression: `a = b = 1` is a parse error, and an assignment
 
 ## Targets
 
-A target is an identifier, a property access, or an index access. A parenthesized expression and any other expression are refused with JM3200 `InvalidAssignmentTarget`. An identifier must name a declared variable.
+A target is an identifier, a property access, or an index access. A parenthesized expression and any other expression are refused with JM3200 `InvalidAssignmentTarget`. An identifier must name a declared `var` variable; assigning to a `const` identifier is refused with JM3205 `ConstantIsReadOnly`, though writing properties or elements of an object or array held by a `const` is allowed.
 
 ```jyro
 var a = 1

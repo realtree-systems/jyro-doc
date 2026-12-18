@@ -24,6 +24,12 @@ CompiledProgram program = new JyroCompiler()
 
 There is no override of a standard library function. The check against the standard library's names applies whether or not `WithStdlib` was called.
 
+### Namespaced host functions
+
+A host function may be registered under a namespace, such as `"contoso::Insert"` or `"contoso::Tag"`. A qualified name does not conflict with a standard library function or with another namespace that defines the same short name.
+
+Scripts can call a namespaced host function with its qualified name (`contoso::Tag("v")`), or unqualified (`Tag("v")`) when no unqualified function has that name and no other namespace defines it. When two or more namespaces register the same short name and no unqualified function has it, an unqualified call fails at link time with JM4107 `AmbiguousFunction`. Unqualified calls resolved to a namespaced function are canonicalized to `namespace::Name` at link time, so `JyroCallSite.Name`, effect checks, and `RequiredFunctions` always report the qualified name.
+
 ## The standard library
 
 `WithStdlib()` registers the standard library. Without it, no standard library function can be called, and a script that calls one fails at link time with JM4100 `UndefinedFunction`. `StdlibRegistry.GetAll()` enumerates the library as an `IReadOnlyList<IJyroFunction>`, and `StdlibRegistry.TryGetFunction(name, out function)` finds one function by name, giving the same instance for a name on every call. A host that wants a subset of the library registers the functions it chooses with `AddFunctions` instead of calling `WithStdlib`.

@@ -30,3 +30,7 @@ Output.upper = Value
 ```
 
 A reserved keyword cannot be used as an identifier, except in the positions listed under [Keywords](/docs/language/lexical-structure/keywords). `_` on its own is an ordinary identifier. There is no limit on the length of an identifier.
+
+## Qualified function names
+
+A function name may carry a namespace prefix written as `namespace::name` with no white space around `::`. The namespace consists of one or more ASCII letters or digits (`A`–`Z`, `a`–`z`, `0`–`9`), and `name` is an ordinary non-keyword identifier. Qualified names are valid in `func` declarations and function calls; see [Declaring Functions](/docs/language/functions/declaring-functions) and [Function Calls](/docs/language/expressions/function-calls).

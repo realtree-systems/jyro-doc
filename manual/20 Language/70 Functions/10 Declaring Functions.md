@@ -5,9 +5,13 @@
 func Name(parameter, parameter: type, parameter = literal, parameter: type = literal)
     statements
 end
+
+func namespace::Name(parameters)
+    statements
+end
 ```
 
-A function is declared with `func`, a name, a parameter list in parentheses, a body, and `end`. The parameter list may be empty. A function is called by its name; see [Function Calls](/docs/language/expressions/function-calls).
+A function is declared with `func`, a name (optionally prefixed with `namespace::`), a parameter list in parentheses, a body, and `end`. The parameter list may be empty. A function is called by its name; see [Function Calls](/docs/language/expressions/function-calls).
 
 ```jyro
 func Area(width: number, height: number = 1)
@@ -161,3 +165,26 @@ end
 ```text
 [JM4101] Ln 4, Col 1: Function 'F' is already defined
 ```
+
+## Namespaces
+
+A function may be declared under a namespace prefix `namespace::Name`, where `namespace` is one or more ASCII letters or digits (`A`–`Z`, `a`–`z`, `0`–`9`) and there is no white space around `::`.
+
+A qualified name is distinct from an unqualified name and from the same short name in another namespace. Declaring `contoso::Insert` does not conflict with the standard library function `Insert` or with `fabrikam::Insert`; declaring the exact same qualified name twice is refused with JM4101 `DuplicateFunction`.
+
+```jyro
+func contoso::Format(x)
+    return "contoso:" & x
+end
+func fabrikam::Format(x)
+    return "fabrikam:" & x
+end
+Output.a = contoso::Format("one")
+Output.b = fabrikam::Format("two")
+```
+
+```json
+{ "a": "contoso:one", "b": "fabrikam:two" }
+```
+
+When a namespaced function is the only function with its short name, callers may omit the namespace; when two or more namespaces share a short name and no unqualified function has it, an unqualified call fails with JM4107 `AmbiguousFunction`. See [Function Calls](/docs/language/expressions/function-calls).

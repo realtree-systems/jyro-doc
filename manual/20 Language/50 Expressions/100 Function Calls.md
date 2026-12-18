@@ -14,7 +14,7 @@ Output.b = ToUpper("abc")
 { "a": 8, "b": "ABC" }
 ```
 
-The callee must be a bare name. A call on any other expression, including a variable that holds a lambda, is refused. A name that is not a function is refused with JM4100 `UndefinedFunction`.
+The callee must be a bare function name (either `Name` or a qualified name `namespace::Name`). A call on any other expression, including a variable that holds a lambda, is refused. A name that is not a function is refused with JM4100 `UndefinedFunction`.
 
 ```jyro
 Output.a = (x => x + 1)(1)
@@ -34,6 +34,47 @@ Output.a = f(1)
 ```
 
 A function name is not a value: it cannot be assigned to a variable or passed as an argument. A lambda that calls the function is used instead; see [Lambdas](/docs/language/expressions/lambdas).
+
+## Namespaced calls
+
+A function declared or registered under a namespace (such as `contoso::Insert`) is called by its qualified name `contoso::Insert(...)`, with no white space around `::`.
+
+An unqualified call `Name(...)` resolves at link time by these rules:
+
+1. An unqualified function named `Name` (in the script, an attached library, the standard library, or host functions) always matches first.
+2. Otherwise, if exactly one namespaced function has the short name `Name`, the call resolves to it.
+3. If two or more namespaces define `Name` and no unqualified `Name` exists, compilation fails with JM4107 `AmbiguousFunction`.
+
+```jyro
+func contoso::Greet(name)
+    return "hi " & name
+end
+func contoso::Insert(value)
+    return "custom:" & value
+end
+Output.short = Greet("ada")
+Output.full = contoso::Greet("grace")
+Output.stdlib = Insert(["a", "c"], 1, "b")
+Output.custom = contoso::Insert("x")
+```
+
+```json
+{ "short": "hi ada", "full": "hi grace", "stdlib": ["a", "b", "c"], "custom": "custom:x" }
+```
+
+```jyro
+func contoso::Tag(x)
+    return "c:" & x
+end
+func fabrikam::Tag(x)
+    return "f:" & x
+end
+Output.x = Tag("v")
+```
+
+```text
+[JM4107] Ln 7, Col 12: Function 'Tag' is ambiguous; qualify it as one of: contoso::Tag, fabrikam::Tag
+```
 
 ## Positional arguments
 

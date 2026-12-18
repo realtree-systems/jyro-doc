@@ -27,7 +27,7 @@ Output.a = missing
 
 ## Redeclaration and shadowing
 
-A name cannot be declared twice in the same scope. A declaration in an inner block may reuse the name of a variable in an outer block; the inner variable hides the outer one until the inner block ends. The initializer of the inner declaration is evaluated before the new variable comes into scope, so it can read the outer variable.
+A name cannot be declared twice in the same scope, whether with `var` or `const`. A declaration in an inner block may reuse the name of a variable or constant in an outer block; the inner binding hides the outer one until the inner block ends, and is mutable or constant according to its own declaration. The initializer of the inner declaration is evaluated before the new binding comes into scope, so it can read the outer one.
 
 ```jyro
 var x = 1

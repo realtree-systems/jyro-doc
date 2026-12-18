@@ -18,7 +18,7 @@ Output.o = o
 { "pre": 6, "post": 6, "n": 7, "o": { "count": 1 } }
 ```
 
-A target that is not a variable, a property, or an element is refused with JM3204 `InvalidIncrementTarget`.
+A target that is not a variable, a property, or an element is refused with JM3204 `InvalidIncrementTarget`. Applying `++` or `--` directly to a `const` identifier is refused with JM3205 `ConstantIsReadOnly`; incrementing a property or element of a constant object or array is allowed.
 
 ```jyro
 5++
